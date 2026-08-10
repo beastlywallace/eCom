@@ -11,18 +11,19 @@ import java.util.List;
 
 @RequiredArgsConstructor
 @RestController
+@RequestMapping("/api/users")
 public class UserController {
 //    private List<User> userList = new ArrayList<>();
     private final UserService userService;
 
-   @GetMapping("/api/users")
+   @GetMapping
     public ResponseEntity<List<User>> getAllUsers(){
         return new ResponseEntity<>(userService.fetchAllUser(),
                                     HttpStatus.OK);
 
     }
 
-    @GetMapping("/api/users/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<User> getUser(@PathVariable Long id){
         return userService.fetchAUser(id).
                 map(ResponseEntity::ok).
@@ -30,7 +31,7 @@ public class UserController {
 
     }
 
-    @PostMapping("/api/users")
+    @PostMapping
     public ResponseEntity<String> createUser(@RequestBody  User user ){
 //        long nextId = (long) (userService.fetchAllUser().size() + 1);
 //        user.setId(nextId);
@@ -39,12 +40,13 @@ public class UserController {
 
     }
 
-    @PutMapping("/api/users/{id}")
+    @PutMapping("/{id}")
     public ResponseEntity<String> updateUser(@PathVariable Long id,
                                            @RequestBody  User updatedUser){
+
        boolean updated= userService.updateUser(id, updatedUser);
        if(updated)
-           return ResponseEntity.ok("user Added successfully");
+           return ResponseEntity.ok("user edited successfully");
        return ResponseEntity.notFound().build();
 
     }
