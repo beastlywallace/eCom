@@ -22,8 +22,4 @@ public class Address {
     private  String zipcode;
 
 
-
-
-
-
 }

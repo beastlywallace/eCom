@@ -1,12 +1,18 @@
 package com.ecom.ecom.service;
 
+import com.ecom.ecom.dto.AddressDTO;
+import com.ecom.ecom.dto.UserRequest;
+import com.ecom.ecom.dto.UserResponse;
+import com.ecom.ecom.model.Address;
 import com.ecom.ecom.model.User;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.Response;
 import org.springframework.stereotype.Service;
 import com.ecom.ecom.repository.UserRepository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -15,26 +21,73 @@ public class UserService {
     private final UserRepository userRepository;
     private Long nextId =1L;
 
-    public List<User> fetchAllUser(){
-        return userRepository.findAll();
+    public List<UserResponse> fetchAllUser(){
+        return userRepository.findAll().stream()
+                .map(this::mapToUserResponse)
+                .collect(Collectors.toList());
 
     }
 
-    public void addUser( User user ){
-
-        userRepository.save(user);
+    public void addUser( UserRequest userRequest ){
+                 User user= new User();
+                 updateUserFromRequest( user, userRequest);
+                 userRepository.save(user );
     }
 
-    public Optional<User> fetchAUser(Long id) {
-        return userRepository.findById(id);
+    public Optional<UserResponse> fetchAUser(Long id) {
+        return userRepository.findById(id)
+                .map(this::mapToUserResponse);
     }
-    public boolean updateUser(Long id, User updatedUser){
+    public boolean updateUser(Long id, UserRequest updatedUser){
         return userRepository.findById(id)
                 .map(existingUser-> {
-                    existingUser.setFirstName(updatedUser.getFirstName());
-                    existingUser.setLastName(updatedUser.getLastName());
                     userRepository.save(existingUser);
                     return true;
                 }).orElse(false);
     }
+
+
+
+    private void updateUserFromRequest( User user,UserRequest userRequest) {
+        user.setFirstName(userRequest.getFirstName());
+        user.setLastName(userRequest.getLastName());
+        user.setEmail(userRequest.getEmail());
+        user.setPhone(userRequest.getPhone());
+        if(userRequest.getAddress() != null){
+            Address address = new Address();
+            address.setCity(userRequest.getAddress().getCity());
+            address.setState(userRequest.getAddress().getState());
+            address.setCountry(userRequest.getAddress().getCountry());
+            address.setStreet(userRequest.getAddress().getStreet());
+            address.setZipcode(userRequest.getAddress().getZipcode());
+            user.setAddress(address);
+        }
+
+    }
+
+    private UserResponse  mapToUserResponse(User user){
+        UserResponse response = new UserResponse();
+        response.setId((user.getId()));
+        response.setFirstName(user.getFirstName());
+        response.setLastName(user.getLastName());
+        response.setEmail(user.getEmail());
+        response.setPhone(user.getPhone());
+        response.setRole(user.getRole());
+
+        if( user.getAddress() != null){
+            AddressDTO addressDTO =new AddressDTO();
+            addressDTO.setStreet(user.getAddress().getStreet());
+            addressDTO.setCity(user.getAddress().getCity());
+            addressDTO.setState(user.getAddress().getState());
+            addressDTO.setCountry(user.getAddress().getCountry());
+            addressDTO.setZipcode(user.getAddress().getZipcode());
+            response.setAddress(addressDTO);
+
+        }
+        return response;
+
+    }
 }
+
+
+
