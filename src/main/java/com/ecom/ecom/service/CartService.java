@@ -7,14 +7,17 @@ import com.ecom.ecom.model.User;
 import com.ecom.ecom.repository.CartItemRepository;
 import com.ecom.ecom.repository.ProductRepository;
 import com.ecom.ecom.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class CartService {
     private final ProductRepository productRepository;
     private final CartItemRepository cartItemRepository;
@@ -55,6 +58,24 @@ public class CartService {
         }
         return true;
 
+
+    }
+
+    public boolean deleteItemFromCart(String userId, Long productId) {
+        //1.check if product exist
+        Optional<Product> productOpt = productRepository.findById(productId);
+        Optional<User> userOpt = userRepository.findById(Long.valueOf(userId));
+        if(productOpt.isPresent() && userOpt.isPresent() ){
+            cartItemRepository.deleteByUserAndProduct(userOpt.get(), productOpt.get());
+            return true;
+        }
+        return false;
+    }
+
+    public List<CartItem> getCart(String userId) {
+         return    userRepository.findById(Long.valueOf(userId))
+                 .map(cartItemRepository::findByUser)
+                 .orElseGet(List::of);
 
     }
 }
