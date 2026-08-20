@@ -1,14 +1,17 @@
 package com.ecom.ecom.model;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Entity
 @NoArgsConstructor
+//@RequiredArgsConstructor
+@AllArgsConstructor
 @Data
 public class OrderItem {
     @Id

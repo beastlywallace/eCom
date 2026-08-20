@@ -1,6 +1,7 @@
 package com.ecom.ecom.repository;
 
-import jakarta.persistence.criteria.Order;
+//import jakarta.persistence.criteria.Order;
+import com.ecom.ecom.model.Order;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

@@ -13,7 +13,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
-//    private List<User> userList = new ArrayList<>();
     private final UserService userService;
 
    @GetMapping
